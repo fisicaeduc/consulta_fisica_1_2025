@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Consulta de Notas - 1º Semestre / 2025</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 4px 0;
+            padding: 0;
+            background: linear-gradient(135deg, #eef2f7, #ffffff);
+            color: #222;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 24px 16px 40px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 26px;
+        }
+
+        h2, h3 {
+            text-align: center;
+            margin:18px 0 12px 0;: 4px 0;
+        }
+
+        h2 { font-size:18px; color:#444; margin:16px 0 14px 0;:12px 0 8px 0; }
+
+        h3 { font-size:16px; color:#555; margin:18px 0 12px 0;:8px 0 10px 0; }
+
+        .subturmas { margin-top:10px; margin-bottom:16px;
+            text-align: center;
+            font-weight: bold;
+            margin-top: 8px; margin-bottom: 12px;
+            margin-bottom: 14px;
+            font-size: 14px;
+        }
+
+        p.descricao {
+            text-align: center;
+            font-size: 14px;
+            color: #555;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        .busca-box {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 18px 16px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+            margin-bottom: 20px;
+            border: 1px solid #e2e6f0;
+        }
+
+        .busca-box label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .busca-box input[type="text"] {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 16px;
+            border-radius: 8px;
+            border: 1px solid #c5c9d6;
+            outline: none;
+            transition: box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .busca-box input[type="text"]:focus {
+            border-color: #4a6fff;
+            box-shadow: 0 0 0 3px rgba(74,111,255,0.2);
+        }
+
+        .info-ajuda {
+            font-size: 12px;
+            color: #666;
+            margin-top: 6px;
+        }
+
+        .resultado-box {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 16px 12px 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+            border: 1px solid #e2e6f0;
+            margin-bottom: 16px;
+        }
+
+        .tabela-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 8px; margin-bottom: 12px;
+            min-width: 600px;
+        }
+
+        th, td {
+            border: 1px solid #d0d4e0;
+            padding: 6px;
+            font-size: 13px;
+            text-align: center;
+            background: #ffffff;
+        }
+
+        th {
+            background-color: #f3f5fb;
+            font-weight: 600;
+        }
+
+        td.nome {
+            text-align: left;
+        }
+
+        .nenhum {
+            text-align: center;
+            font-style: italic;
+            color: #888;
+        }
+
+        .msg-final {
+            text-align: center;
+            font-size: 17px;
+            font-weight: bold;
+            margin-top: 14px;
+            min-height: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .msg-final.aprovado {
+            color: #1b8f3b;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .msg-final.recuperacao {
+            color: #b3261e;
+            animation: shake 0.4s ease-in-out;
+        }
+
+        .grafico-box {
+            margin-top: 18px;
+            padding-top: 10px;
+            border-top: 1px dashed #d0d4e0;
+            display: none;
+        }
+
+        .grafico-box h3 { font-size:16px; color:#555; margin:18px 0 12px 0;:8px 0 10px 0; }
+
+        canvas#graficoNotas {
+            max-width: 100%;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-3px); }
+            50% { transform: translateX(3px); }
+            75% { transform: translateX(-2px); }
+            100% { transform: translateX(0); }
+        }
+
+        /* Responsividade */
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 22px;
+            }
+            h2 { font-size:18px; color:#444; margin:16px 0 14px 0;:12px 0 8px 0; }
+            h3 { font-size:16px; color:#555; margin:18px 0 12px 0;:8px 0 10px 0; }
+            .subturmas { margin-top:10px; margin-bottom:16px;
+                font-size: 12px;
+            }
+            th, td {
+                font-size: 12px;
+                padding: 4px;
+            }
+            .busca-box {
+                padding: 14px 12px;
+            }
+        }
+
+        /* Dados originais ocultos */
+        #dadosOriginais {
+            display: none;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Consulta de Notas - 1º Semestre / 2025</h1>
+        <h2 style="text-align:center; margin-top:-10px;">CEM 417 Santa Maria</h2>
+        <h3 style="text-align:center; margin-top:-10px;">Prof. Sidiny Jr | Física</h3>
+        <p class="subturmas">2°A - 2°B - 2°C - 3°A - 3°B - 3°C - 3°D - 3°E - 3°F</p>
+
+        <p class="descricao">
+            Digite seu <strong>nome completo</strong> no campo abaixo para visualizar suas notas.
+        </p>
+
+        <div class="busca-box">
+            <label for="campoNome">Digite seu nome completo:</label>
+<div class="linha-busca" style="display:flex; gap:10px; align-items:center; margin-top:6px;">
+    <input type="text" id="campoNome" placeholder="Ex: ANA CLARA DE SOUZA" style="flex:1 1 auto;">
+    <button id="btnLimpar" style="padding:10px 16px; font-size:14px; border-radius:6px; border:1px solid #aaa; background:#f0f0f0; cursor:pointer; white-space:nowrap;">Limpar</button>
+</div>
+            <div class="info-ajuda">
+                Não se preocupe com acentos, cedilha ou letras maiúsculas/minúsculas.
+            </div>
+        </div>
+
+        <div class="resultado-box">
+            <div class="tabela-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Série - Turma</th>
+                            <th>Nº</th>
+                            <th>Estudante</th>
+                            <th>Situação</th>
+                            <th>1° Bimestre</th>
+                            <th>2° Bimestre</th>
+                            <th>Média Final</th>
+                            <th>Situação Final</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultadoBody">
+                        <tr><td class="nenhum" colspan="8">Nenhum aluno encontrado. Digite seu nome completo acima.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div id="mensagemFinal" class="msg-final"></div>
+            <div class="grafico-box">
+                <h3>Desempenho nas avaliações</h3>
+                <canvas id="graficoNotas"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dados originais (tabelas de todas as turmas) embutidos e ocultos -->
+    <div id="dadosOriginais">
+<html><meta charset='utf-8'><body><h2>turma_2A_boletim_simplificado.html</h2><!DOCTYPE html>
+<html lang='pt-BR'>
+<head>
+<meta charset='UTF-8'>
+<title>Turma 2°A - Boletim Simplificado</title>
+<style>
+body { font-family: Arial, sans-serif; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #000; padding: 4px; font-size: 12px; text-align: center; }
+th { background-color: #f0f0f0; }
+td:nth-child(2) { text-align: left; }
+</style>
+</head>
+<body>
+<h2>Turma 2°A - Boletim Simplificado</h2>
+<table>
+<thead>
+<tr>
+<th>Nº</th>
+<th>Estudante</th>
+<th>Situação</th>
+<th>1° Bimestre</th>
+<th>2° Bimestre</th>
+<th>Média Final</th>
+<th>Situação Final</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>ABRAAO RODRIGUES DA SILVA</td><td>Ativo</td><td>4,10</td><td>5,90</td><td>5.00</td><td>Aprovado</td></tr>
+<tr><td>2</td><td>ALLANA DA SILVA DOS SANTOS</td><td>Ativo</td><td>7,70</td><td>5,60</td><td>6.65</td><td>Aprovado</td></tr>
+<tr><td>3</td><td>ALYSON MOTA PEREIRA</td><td>Ativo</td><td>7,50</td><td>6,30</td><td>6.90</td><td>Aprovado</td></tr>
+<tr><td>4</td><td>ANDRE FELIPE RODRIGUES SANTANA</td><td>Ativo</td><td>4,40</td><td>7,80</td><td>6.10</td><td>Aprovado</td></tr>
+<tr><td>6</td><td>ANNA MARCELA ARAUJO DA SILVA</td><td>Ativo</td><td>8,20</td><td>5,40</td><td>6.80</td><td>Aprovado</td></tr>
+<tr><td>7</td><td>ATHOS FONTINELE DE SOUZA</td><td>Ativo</td><td>8,30</td><td>5,70</td><td>7.00</td><td>Aprovado</td></tr>
+<tr><td>8</td><td>CARLOS ALESSANDRO DE SOUSA COELHO</td><td>Ativo</td><td>3,40</td><td>0,00</td><td>1.70</td><td>EM RECUPERAÇÃO</td></tr>
+<tr><td>9</td><td>DANIELA DE JESUS GOMES DA SILVA</td><td>Ativo</td><td>7,60</td><td>7,10</td><td>7.35</td><td>Aprovado</td></tr>
+<tr><td>10</td><td>EMANUELE SILVA LEITAO</td><td>Ativo</td><td>7,00</td><td>5,60</td><td>6.30</td><td>Aprovado</td></tr>
+<tr><td>11</td><td>ENZO GABRIEL DA SILVA CAMPOS</td><td>Ativo</td><td>6,10</td><td>5,40</td><td>5.75</td><td>Aprovado</td></tr>
+<tr><td>12</td><td>FABIANA FIRMINO FONTINELES</td><td>Ativo</td><td>9,20</td><td>7,50</td><td>8.35</td><td>Aprovado</td></tr>
+<tr><td>13</td><td>FELIPE ALBUQUERQUE DA SILVA SALES</td><td>Ativo</td><td>4,00</td><td>4,00</td><td>4.00</td><td>EM RECUPERAÇÃO</td></tr>
+<tr><td>14</td><td>GABRIELA ALVES DE FREITAS</td><td>Ativo</td><td>8,80</td><td>6,60</td><td>7.70</td><td>Aprovado</td></tr>
+<tr><td>15</td><td>GABRIEL FERREIRA DA SILVA</td><td>Ativo</td><td>1,10</td><td>2,80</td><td>1.95</td><td>EM RECUPERAÇÃO</td></tr>
+<tr><td>16</td><td>GABRIEL LEITE MARTINS</td><td>Ativo</td><td>7,90</td><td>6,60</td><td>7.25</td><td>Aprovado</td></tr>
+<tr><td>17</td><td>GUILHERME BRITO PEREIRA</td><td>Ativo</td><td>6,70</td><td>6,20</td><td>6.45</td><td>Aprovado</td></tr>
+<tr><td>18</td><td>GUILHERME RESENDE CAMPOS</td><td>Ativo</td><td>6,20</td><td>4,70</td><td>5.45</td><td>Aprovado</td></tr>
+<tr><td>20</td><td>ISAQUE HENRIQUE BASILIO VIEIRA</td><td>Ativo</td><td>1,00</td><td>2,00</td><td>1.50</td><td>EM RECUPERAÇÃO</td></tr>
+<tr><td>22</td><td>JOAO VITOR DA SILVA SANTOS</td><td>Ativo</td><td>6,30</td><td>5,50</td><td>5.90</td><td>Aprovado</td></tr>
+<tr><td>23</td><td>KIARA ISABELLY GONCALVES DOS SANTOS</td><td>Ativo</td><td>8,30</td><td>7,50</td><td>7.90</td><td>Aprovado</td></tr>
+<tr><td>24</td><td>LARAH OLIVEIRA DOS SANTOS</td><td>Ativo</td><td>8,50</td><td>7,40</td><td>7.95</td><td>Aprovado</td></tr>
+<tr><td>25</td><td>LETICIA ALMEIDA LEITÃO</td><td>Ativo</td><td>7,80</td><td>7,60</td><td>7.70</td><td>Aprovado</td></tr>
+<tr><td>26</td><td>LUCAS DOS REIS NEVES MARQUES</td><td>Ativo</td><td>3,80</td><td>4,00</td><td>3.90</td><td>EM RECUPERAÇÃO</td></tr>
+<tr><td>27</td><td>MARCUS CANTANHEDE DA COSTA</td><td>Ativo</td><td>2,90</td><td>0,00</td><td>1.45</td><td>EM RECUPERAÇÃO</td></tr>
+<tr><td>28</td><td>MARIA GABRIELLE DA SILVA LIMA</td><td>Ativo</td><td>3,90</td><td>4,60</td><td>4.25</td><td>EM RECUPERAÇÃO</td></tr>
+<tr><td>29</td><td>MARYA LUISA DE JESUS SOUSA</td><td>Ativo</td><td>8,30</td><td>8,20</td><td>8.25</td><td>Aprovado</td></tr>
+<tr><td>31</td><td>RILARY DE MORAIS MATIAS SOUSA</td><td>Ativo</td><td>5,50</td><td>0,40</td><td>2.95</td><td>EM RECUPERAÇÃO</td></tr>
+<tr><td>32</td><td>TAINA DE JESUS LOPES SOARES</td><td>Ativo</td><td>6,30</td><td>7,50</td><td>6.90</td><td>Aprovado</td></tr>
+<tr><td>33</td><td>VITORIA MARQUES MATEUS</td><td>Ativo</td><td>7,80</td><td>6,60</td><td>7.20</td><td>Aprovado</td></tr>
+<tr><td>34</td><td>WILFER JOEL SEGOVIA QUINTANA</td><td>Ativo</td><td>7,50</td><td>5,00</td><td>6.25</td><td>Aprovado</td></tr>
+<tr><td>35</td><td>YASMIN CÂMARA DIAS</td><td>Ativo</td><td>8,70</td><td>7,20</td><td>7.95</td><td>Aprovado</td></tr>
+<tr><td>36</td><td>ANA GABRIELLA RODRIGUES DOS SANTOS</td><td>Ativo</td><td>5,00</td><td>6,60</td><td>5.80</td><td>Aprovado</td></tr>
+<tr><td>38</td><td>KAUAN CORDEIRO DE ALCANTARA</td><td>Ativo</td><td>4,20</td><td>6,40</td><td>5.30</td><td>Aprovado</td></tr>
+<tr><td>39</td><td>ANDRE KAUA SOUSA DA SILVA</td><td>Ativo</td><td>-</td><td>-</td><td>0</td><td></td></tr>
+<tr><td>40</td><td>EVELLYN KAWANE CARDOSO DOS SANTOS</td><td>Ativo</td><td>-</td><td>-</td><td>5.00</td><td>Aprovado</td></tr>
+</tbody>
+</table>
+            <p id="mensagemFinal" style="text-align:center; font-size:18px; font-weight:bold; margin-top:15px;"></p>
+</body>
+</html><h2>turma_2B_boletim_simplificado.html</h2><html><head><meta charset='UTF-8'><title>2B</title>
+<style>table{border-collapse:collapse;}td,th{border:1px solid #000;padding:4px;}</style>
+</head><body><h2>Turma 2°B - Boletim Simplificado</h2><table><tr>
+<th>Nº</th>
+<th>Estudante</th>
+<th>Situação</th>
+<th>1° Bimestre</th>
+<th>2° Bimestre</th>
+<th>Média Final</th>
+<th>Situação Final</th>
+</tr>
+<tr><td>1</td><td>ADRYANE FERNANDES DOS SANTOS</td><td>Ativo</td><td>1,90</td><td>6,20</td><td>4.05</td><td>EM RECUPERAÇÃO</td></tr>
+<tr><td>2</td><td>ALANA GABRIELLE DA CUNHA DE OLIVEIRA</td><td>Ativo</td><td>6,80</td><td>7,80</td><td>7.30</td><td>Aprovado</td></tr>
+<tr><td>3</td><td>AMANDA PAIVA LEITE</td><td>Ativo</td><td>5,60</td><td>5,60</td><td>5.60</td><td>Aprovado</td></tr>
+<tr><td>5</td><td>ANNY FREITAS DA CRUZ</td><td>Ativo</td><td>6,80</td><td>5,30</td><td>6.05</td><td>Aprovado</td></tr>
+<tr><td>6</td><td>BIANCA DE MEDEIROS DA SILVA</td><td>Ativo</td><td>7,60</td><td>6,10</td><td>6.85</td><td>Aprovado</td></tr>
+<tr><td>7</td><td>BRUNA DE OLIVEIRA SOUZA</td><td>Ativo</td><td>7,50</td><td>7,50</td><td>7.50</td><td>Aprovado</td></tr>
+<tr><td>8</td><td>BRUNA FERREIRA SANTAREM</td><td>Ativo</td><td>7,10</td><td>5,40</td><td>6.25</td><td>Aprovado</td></tr>
+<tr><td>9</td><td>CALEB AQUIM PEREIRA HUMASI</td><td>Ativo</td><td>4,60</td><td>6,00</td><td>5.30</td><td>Aprovado</td></tr>
+<tr><td>10</td><td>CARLA SUIANE DA SILVA PORTELA</td><td>Ativo</td><td>6,70</td><td>3,80</td><td>5.25</td><td>Aprovado</td></tr>
+<tr><td>12</td><td>ELIAS ANSELMO DOS SANTOS</td><td>Ativo</td><td>0,00</td><td>0,00</td><td>0.00</td><td>EM RECUPERAÇÃO</td></tr>
+<tr><td>13</td><td>EMANOELLE VITORIA FERREIRA DE SOUSA</td><td>Ativo</td><td>5,60</td><td>0,50</td><td>3.05</td><td>EM RECUPERAÇÃO</td></tr>
+<tr><td>14</td><td>EMANUELLY CARDOSO DE OLIVEIRA</td><td>Ativo</td><td>6,70</td><td>7,50</td><td>7.10</td><td>Aprovado</td></tr>
+<tr><td>15</td><td>EMILYN GALENO DOS SANTOS</td><td>Ativo</td><td>6,50</td><td>6,50</td><td>6.50</td><td>Aprovado</td></tr>
+<tr><td>16</td><td>ERICK MILHOMENS DIAS</td><td>Ativo</td><td>7,40</td><td>5,70</td><td>6.55</td><td>Aprovado</td></tr>
+<tr><td>17</td><td>GEOVANA RIBEIRO SANTANA</td><td>Ativo</td><td>6,60</td><td>4,50</td><td>5.55</td><td>Aprovado</td></tr>
+<tr><td>18</td><td>GUILHERME MAIA DA SILVA</td><td>Ativo</td><td>7,50</td><td>3,50</td><td>5.50</td><td>Aprovado</td></tr>
+<tr><td>19</td><td>GUILHERME SANTOS MARTINS</td><td>Ativo</td><td>1,30</td><td>3,30</td><td>2.30</td><td>EM RECUPERAÇÃO</td></tr>
+<tr><td>20</td><td>GUILHERME SILVA VIEIRA</td><td>Ativo</td><td>5,90</td><td>5,10</td><td>5.50</td><td>Aprovado</td></tr>
+<tr><td>21</td><td>HENRIQUE PEREIRA MONTEIRO</td><td>Ativo</td><td>3,80</td><td>3,70</td><td>3.75</td><td>EM RECUPERAÇÃO</td></tr>
+<tr><td>22</td><td>IZACK BRUNNO DE OLIVEIRA SOUZA</td><td>Ativo</td><td>5,20</td><td>7,60</td><td>6.40</td><td>Aprovado</td></tr>
+<tr><td>24</td><td>JUAN MIGUEL BARBOSA XAVIER</td><td>Ativo</td><td>3,00</td><td>2,00</td><td>2.50</td><td>EM RECUPERAÇÃO</td></tr>
+<tr><td>25</td><td>JÚLIA MARIA DE VASCONCELLOS SOUZA</td><td>Ativo</td><td>4,40</td><td>7,00</td><td>5.70</td><td>Aprovado</td></tr>
+<tr><td>28</td><td>LETÍCIA REINALDO DA SILVA</td><td>Ativo</td><td>7,30</td><td>5,70</td><td>6.50</td><td>Aprovado</td></tr>
+<tr><td>29</td><td>LUAN MARCEL ALVES DIAS</td><td>Ativo</td><td>7,10</td><td>4,20</td><td>5.65</td><td>Aprovado</td></tr>
+<tr><td>30</td><td>LUCAS GABRIEL DA SILVA</td><td>Ativo</td><td>0,80</td><td>0,60</td><td>0.70</td><td>EM RECUPERAÇÃO</td></tr>
+<tr><td>31</td><td>LUCAS GABRIEL DOS SANTOS SILVA</td><td>Ativo</td><td>6,40</td><td>4,50</td><td>5.45</td><td>Aprovado</td></tr>
+<tr><td>32</td><td>LUCAS SEBASTIÃO AGUILERA</td><td>Ativo</td><td>3,30</td><td>6,70</td><td>5.00</td><td>Aprovado</td></tr>
+<tr><td>33</td><td>LUCIANO HENRIQUE MARQUES ROCHA</td><td>Ativo</td><td>5,00</td><td>7,30</td><td>6.15</td><td>Aprovado</td></tr>
+<tr><td>34</td><td>LUIZ THIAGO RODRIGUES DE JESUS</td><td>Ativo</td><td>8,40</td><td>5,90</td><td>7.15</td><td>Aprovado</td></tr>
+<tr><td>35</td><td>PAULO VICTOR ALVES RODRIGUES</td><td>Ativo</td><td>2,10</td><td>3,50</td><td>2.80</td><td>EM RECUPERAÇÃO</td></tr>
+<tr><td>36</td><td>PAULO VITOR DOS SANTOS REIS</td><td>Ativo</td><td>4,90</td><td>5,10</td><td>5.00</td><td>Aprovado</td></tr>
+<tr><td>37</td><td>SARAH PAULINA DE OLIVEIRA DO CARMO</td><td>Ativo</td><td>6,00</td><td>7,20</td><td>6.60</td><td>Aprovado</td></tr>
+<tr><td>38</td><td>TALITA KETHELEN DE AQUINO ARAUJO</td><td>Ativo</td><td>6,30</td><td>7,70</td><td>7.00</td><td>Aprovado</td></tr>
+<tr><td>39</td><td>DANIEL VERAS RODRIGUES</td><td>Ativo</td><td>-</td><td>-</td><td>6.80</td><td>Aprovado</td></tr>
+<tr><td>40</td><td>ARTHUR GOMES LOBO</td><td>Ativo</td><td>7,50</td><td>6,50</td><td>7.00</td><td>Aprovado</td></tr>
+</table>
+            <p id="mensagemFinal" style="text-align:center; font-size:18px; font-weight:bold; margin-top:15px;"></p></body></html><h2>turma_2C_boletim_simplificado.html</h2><html><head><meta charset='UTF-8'><title>2C</title>
+<style>table{border-collapse:collapse;}td,th{border:1px solid #000;padding:4px;}</style>
+</head><body><h2>Turma 2°C - Boletim Simplificado</h2><table><tr>
+<th>Nº</th>
+<th>Estudante</th>
+<th>Situação</th>
+<th>1° Bimestre</th>
+<th>2° Bimestre</th>
+<th>Média Final</th>
+<th>Situação Final</th>
+</tr>
+<tr><td>1</td><td>ALICE VITORIA BRAGANÇA MACHADO</td><td>Ativo</td><td>5,50</td><td>7,40</td><td>6.45</td><td>Aprovado</td></tr>
+<tr><td>2</td><td>AMANDA HARUME VIANA MAGAMI</td><td>Ativo</td><td>5,20</td><td>5,80</td><td>5.50</td><td>Aprovado</td></tr>
+<tr><td>3</td><td>AMANDA VITORIA RODRIGUES NUNES</td><td>Ativo</td><td>5,20</td><td>7,40</td><td>6.30</td><td>Aprovado</td></tr>
+<tr><td>4</td><td>ANDERSON EVANGELISTA DOS SANTOS</td><td>Ativo</td><td>6,90</td><td>7,40</td><td>7.15</td><td>Aprovado</td></tr>
+<tr><td>5</td><td>ANDRE VITOR BARREIRA SOUSA</td><td>Ativo</td><td>3,70</td><td>3,50</td><td>3.60</td><td>EM RECUPERAÇÃO</td></tr>
+<tr><td>6</td><td>ANNA BEATRIZ DE SOUZA ARAÚJO</td><td>Ativo</td><td>5,40</td><td>7,00</td><td>6.20</td><td>Aprovado</td></tr>
+<tr><td>7</td><td>ANNE GABRIELLE GERUSA MARTINS DE ARAUJO</td><td>Ativo</td><td>8,60</td><td>5,20</td><td>6.90</td><td>Aprovado</td></tr>
+<tr><td>8</td><td>BRENDON ALVES DOS SANTOS</td><td>Ativo</td><td>7,00</td><td>5,60</td><td>6.30</td><td>Aprovado</td></tr>
+<tr><td>9</td><td>CAUÃ DO NASCIMENTO TAVARES</td><td>Ativo</td><td>5,70</td><td>6,90</td><td>6.30</td><td>Aprovado</td></tr>
+<tr><td>10</td><td>CLARA ALVES CARVALHO</td><td>Ativo</td><td>4,20</td><td>5,80</td><td>5.00</td><td>Aprovado</td></tr>
+<tr><td>11</td><td>DAVI BORGES ANGELIM</td><td>Ativo</td><td>7,80</td><td>8,20</td><td>8.00</td><td>Aprovado</td></tr>
+<tr><td>12</td><td>ERICK MATHEUS BARBOSA DA SILVA</td><td>Ativo</td><td>0,60</td><td>2,70</td><td>1.65</td><td>EM RECUPERAÇÃO</td></tr>
+<tr><td>13</td><td>ERIK RIBEIRO DE SOUZA</td><td>Ativo</td><td>0,00</td><td>0,00</td><td>0.00</td><td>EM RECUPERAÇÃO</td></tr>
+<tr><td>14</td><td>FABRICIO PAULINO DOS SANTOS SILVA</td><td>Ativo</td><td>0,90</td><td>3,00</td><td>1.95</td><td>EM RECUPERAÇÃO</td></tr>
+<tr><td>15</td><td>FELIPE DOS SANTOS COSTA</td><td>Ativo</td><td>4,50</td><td>7,40</td><td>5.95</td><td>Aprovado</td></tr>
+<tr><td>16</td><td>FERNANDA LUNNA DE SOUSA BRAGANCA</td><td>Ativo</td><td>7,40</td><td>7,70</td><td>7.55</td><td>Aprovado</td></tr>
+<tr><td>17</td><td>GABRIEL CANTUÁRIO PEREIRA DOS SANTOS</td><td>Ativo</td><td>7,40</td><td>6,40</td><td>6.90</td><td>Aprovado</td></tr>
+<tr><td>19</td><td>GUSTAVO SOUZA SILVA</td><td>Ativo</td><td>1,00</td><td>0,00</td><td>0.50</td><td>EM RECUPERAÇÃO</td></tr>
+<tr><td>20</td><td>ITALO DUARTE NOLETO</td><td>Ativo</td><td>5,30</td><td>7,50</td><td>6.40</td><td>Aprovado</td></tr>
+<tr><td>21</td><td>KAUE PHELLIPE SANTOS MELO</td><td>Ativo</td><td>4,10</td><td>0,60</td><td>2.35</td><td>EM RECUPERAÇÃO</td></tr>
+<tr><td>22</td><td>LARA ROSA MACHADO RUFINO</td><td>Ativo</td><td>6,00</td><td>7,90</td><td>6.95</td><td>Aprovado</td></tr>
+<tr><td>23</td><td>LARYSSA SANTOS DE SOUSA</td><td>Ativo</td><td>7,90</td><td>7,40</td><td>7.65</td><td>Aprovado</td></tr>
+<tr><td>24</td><td>LARYSSA VITORIA OLIVEIRA SANTANA</td><td>Ativo</td><td>3,90</td><td>2,80</td><td>3.35</td><td>EM RECUPERAÇÃO</td></tr>
+<tr><td>25</td><td>LETÍCIA PRAZERES LIMA</td><td>Ativo</td><td>5,60</td><td>7,40</td><td>6.50</td><td>Aprovado</td></tr>
+<tr><td>26</td><td>LUIZ GUSTAVO FIUNGO XAVIER</td><td>Ativo</td><td>1,60</td><td>8,50</td><td>5.05</td><td>Aprovado</td></tr>
+<tr><td>27</td><td>MAISA VIEIRA GOMES</td><td>Ativo</td><td>7,60</td><td>7,40</td><td>7.50</td><td>Aprovado</td></tr>
+<tr><td>28</td><td>MARIA EDUARDA PEREIRA DOS SANTOS</td><td>Ativo</td><td>6,90</td><td>7,50</td><td>7.20</td><td>Aprovado</td></tr>
+<tr><td>29</td><td>PEDRO CAITANO DA COSTA FILHO</td><td>Ativo</td><td>5,30</td><td>5,50</td><td>5.40</td><td>Aprovado</td></tr>
+<tr><td>30</td><td>RAYANE PONCIANO DA SILVA</td><td>Ativo</td><td>8,40</td><td>1,60</td><td>5.00</td><td>Aprovado</td></tr>
+<tr><td>31</td><td>REBECA MARTINS DIOGO</td><td>Ativo</td><td>7,00</td><td>6,10</td><td>6.55</td><td>Aprovado</td></tr>
+<tr><td>34</td><td>SAMYRAH CARVALHO DE BRITO</td><td>Ativo</td><td>7,80</td><td>7,80</td><td>7.80</td><td>Aprovado</td></tr>
+<tr><td>35</td><td>SOPHIA ALANA MARTINS MARQUES</td><td>Ativo</td><td>3,40</td><td>6,60</td><td>5.00</td><td>Aprovado</td></tr>
+<tr><td>37</td><td>VINÍCIUS ALMEIDA SILVA</td><td>Ativo</td><td>2,10</td><td>4,50</td><td>3.30</td><td>EM RECUPERAÇÃO</td></tr>
+<tr><td>38</td><td>YOHANE SÁ MORAES DE MACÊDO</td><td>Ativo</td><td>8,20</td><td>5,60</td><td>6.90</td><td>Aprovado</td></tr>
+<tr><td>40</td><td>NAYARA WENDY FERREIRA DA SILVA</td><td>Ativo</td><td>-</td><td>-</td><td>1.55</td><td>EM RECUPERAÇÃO</td></tr>
+<tr><td>41</td><td>JOÃO GABRIEL EVANGELISTA DE LIMA</td><td>Ativo</td><td>7,10</td><td>7,30</td><td>7.20</td><td>Aprovado</td></tr>
+<tr><td>42</td><td>EVELYN CHRISTINE DOS SANTOS CABRAL</td><td>Ativo</td><td>-</td><td>-</td><td>6.95</td><td>Aprovado</td></tr>
+</table>
+            <p id="mensagemFinal" style="text-align:center; font-size:18px; font-weight:bold; margin-top:15px;"></p></body></html><h2>turma_3A_boletim_simplificado.html</h2><html><head><meta charset='UTF-8'><title>3A</title>
+<style>table{border-collapse:collapse;}td,th{border:1px solid #000;padding:4px;}</style>
+</head><body><h2>Turma 3°A - Boletim Simplificado</h2><table><tr>
+<th>Nº</th>
+<th>Estudante</th>
+<th>Situação</th>
+<th>1° Bimestre</th>
+<th>2° Bimestre</th>
+<th>Média Final</th>
+<th>Situação Final</th>
+</tr>
+<tr><td>1</td><td>ANA CLARA LOPES DA SILVA</td><td>Ativo</td><td>8,00</td><td>5,00</td><td>6.50</td><td>Aprovado</td></tr>
+<tr><td>2</td><td>ANA LUISA QUIRINO DOS SANTOS</td><td>Ativo</td><td>7,80</td><td>4,00</td><td>5.90</td><td>Aprovado</td></tr>
+<tr><td>3</td><td>ANA RAQUEL DE SOUSA RIBEIRO</td><td>Ativo</td><td>7,80</td><td>3,70</td><td>5.75</td><td>Aprovado</td></tr>
+<tr><td>4</td><td>ANTONIO GABRIEL DA SILVA FREIRE</td><td>Ativo</td><td>8,10</td><td>5,40</td><td>6.75</td><td>Aprovado</td></tr>
+<tr><td>5</td><td>ARTHUR MENDES BARREIRA</td><td>Ativo</td><td>6,40</td><td>5,40</td><td>5.90</td><td>Aprovado</td></tr>
+<tr><td>6</td><td>BRUNNA BEATRIZ DE REZENDE SOARES</td><td>Ativo</td><td>6,50</td><td>7,30</td><td>6.90</td><td>Aprovado</td></tr>
+<tr><td>7</td><td>CALEBE OLIVEIRA BARBOSA RAMOS</td><td>Ativo</td><td>8,40</td><td>6,70</td><td>7.55</td><td>Aprovado</td></tr>
+<tr><td>8</td><td>CAMILA RODRIGUES CARVALHO ALVES</td><td>Ativo</td><td>6,30</td><td>5,50</td><td>5.90</td><td>Aprovado</td></tr>
+<tr><td>9</td><td>CARLOS EDUARDO OLIVEIRA LIMA</td><td>Ativo</td><td>6,10</td><td>7,70</td><td>6.90</td><td>Aprovado</td></tr>
+<tr><td>10</td><td>CRISTIAN AQUILA DA COSTA BERNARDES</td><td>Ativo</td><td>4,20</td><td>5,90</td><td>5.05</td><td>Aprovado</td></tr>
+<tr><td>11</td><td>DAVI NAASON BARBOZA OLIVEIRA</td><td>Ativo</td><td>4,30</td><td>4,00</td><td>4.15</td><td>EM RECUPERAÇÃO</td></tr>
+<tr><td>13</td><td>ESTEFANY DE OLIVEIRA COSTA</td><td>Ativo</td><td>6,80</td><td>6,20</td><td>6.50</td><td>Aprovado</td></tr>
+<tr><td>14</td><td>FRANCISCO WESLEY DOS SANTOS FIRMINO</td><td>Ativo</td><td>2,50</td><td>2,00</td><td>2.25</td><td>EM RECUPERAÇÃO</td></tr>
+<tr><td>15</td><td>GABRIELA FERREIRA DE VASCONCELOS</td><td>Ativo</td><td>8,40</td><td>7,30</td><td>7.85</td><td>Aprovado</td></tr>
+<tr><td>16</td><td>GABRIELLY DE OLIVEIRA SILVA</td><td>Ativo</td><td>8,10</td><td>7,50</td><td>7.80</td><td>Aprovado</td></tr>
+<tr><td>17</td><td>GABRIEL SILVA MOURA</td><td>Ativo</td><td>7,60</td><td>3,90</td><td>5.75</td><td>Aprovado</td></tr>
+<tr><td>18</td><td>GIOVANA LIMA BARROS</td><td>Ativo</td><td>0,50</td><td>6,00</td><td>3.25</td><td>EM RECUPERAÇÃO</td></tr>
+<tr><td>19</td><td>ISABELA LUIZA BATISTA DE NEGREIROS</td><td>Ativo</td><td>8,20</td><td>7,20</td><td>7.70</td><td>Aprovado</td></tr>
+<tr><td>20</td><td>ISABELA VITORIA GASPAR ANDRADE</td><td>Ativo</td><td>7,40</td><td>6,90</td><td>7.15</td><td>Aprovado</td></tr>
+<tr><td>21</td><td>ISABELLY AMORIM DOS SANTOS</td><td>Ativo</td><td>8,20</td><td>7,60</td><td>7.90</td><td>Aprovado</td></tr>
+<tr><td>22</td><td>JOAO VICTOR DE SOUSA SILVA</td><td>Ativo</td><td>6,30</td><td>5,00</td><td>5.65</td><td>Aprovado</td></tr>
+<tr><td>23</td><td>JOSAFÁ FELINTO COSTA NETO</td><td>Ativo</td><td>7,00</td><td>6,40</td><td>6.70</td><td>Aprovado</td></tr>
+<tr><td>24</td><td>LUANNA VALERIA MEDEIROS CRUZ</td><td>Ativo</td><td>6,90</td><td>6,30</td><td>6.60</td><td>Aprovado</td></tr>
+<tr><td>26</td><td>MARIA CLARA DE MOURA CAMARA</td><td>Ativo</td><td>3,30</td><td>7,30</td><td>5.30</td><td>Aprovado</td></tr>
+<tr><td>27</td><td>MARIA FERNANDA MARQUES FERNANDES</td><td>Ativo</td><td>7,40</td><td>6,70</td><td>7.05</td><td>Aprovado</td></tr>
+<tr><td>28</td><td>MARIANA ROCHA SILVA PEREIRA</td><td>Ativo</td><td>7,50</td><td>5,90</td><td>6.70</td><td>Aprovado</td></tr>
+<tr><td>29</td><td>MATHEUS FEITOSA CARVALHO</td><td>Ativo</td><td>8,15</td><td>4,50</td><td>6.33</td><td>Aprovado</td></tr>
+<tr><td>30</td><td>NICOLAS VINICIUS DUARTE MARTINS</td><td>Ativo</td><td>5,00</td><td>5,00</td><td>5.00</td><td>Aprovado</td></tr>
+<tr><td>31</td><td>NICOLE SOUZA PETRONILHO</td><td>Ativo</td><td>8,75</td><td>5,00</td><td>6.88</td><td>Aprovado</td></tr>
+<tr><td>32</td><td>PEDRO HENRIQUE ALENCAR ALVES</td><td>Ativo</td><td>8,20</td><td>6,60</td><td>7.40</td><td>Aprovado</td></tr>
+<tr><td>34</td><td>THAILA STHEFANY DA CONCEIÇÃO SILVA</td><td>Ativo</td><td>7,80</td><td>5,20</td><td>6.50</td><td>Aprovado</td></tr>
+<tr><td>35</td><td>THAYNARA SANTOS VILAS BOAS</td><td>Ativo</td><td>7,30</td><td>6,70</td><td>7.00</td><td>Aprovado</td></tr>
+<tr><td>36</td><td>VINICIUS SOARES OLIVEIRA</td><td>Ativo</td><td>8,00</td><td>5,00</td><td>6.50</td><td>Aprovado</td></tr>
+<tr><td>37</td><td>YASMIN PEREIRA REIS</td><td>Ativo</td><td>8,30</td><td>7,70</td><td>8.00</td><td>Aprovado</td></tr>
+<tr><td>38</td><td>THIAGO YURI SANTOS DE MACEDO</td><td>Ativo</td><td>-</td><td>-</td><td>3.70</td><td>EM RECUPERAÇÃO</td></tr>
+</table>
+            <p id="mensagemFinal" style="text-align:center; font-size:18px; font-weight:bold; margin-top:15px;"></p></body></html><h2>turma_3B_boletim_simplificado.html</h2><html><head><meta charset='UTF-8'><title>3B</title>
+<style>table{border-collapse:collapse;}td,th{border:1px solid #000;padding:4px;}</style>
+</head><body><h2>Turma 3°B - Boletim Simplificado</h2><table><tr>
+<th>Nº</th>
+<th>Estudante</th>
+<th>Situação</th>
+<th>1° Bimestre</th>
+<th>2° Bimestre</th>
+<th>Média Final</th>
+<th>Situação Final</th>
+</tr>
+<tr><td>1</td><td>ACSA VICTORIA RIBEIRO DO NASCIMENTO</td><td>Ativo</td><td>8,90</td><td>8,80</td><td>8.85</td><td>Aprovado</td></tr>
+<tr><td>2</td><td>AMANDA CARVALHO DOS SANTOS</td><td>Ativo</td><td>8,30</td><td>7,20</td><td>7.75</td><td>Aprovado</td></tr>
+<tr><td>3</td><td>ANA FLAVIA MARTINS REZENDE</td><td>Ativo</td><td>5,10</td><td>8,20</td><td>6.65</td><td>Aprovado</td></tr>
+<tr><td>4</td><td>ANIELLY SOUZA DA SILVA</td><td>Ativo</td><td>6,60</td><td>8,10</td><td>7.35</td><td>Aprovado</td></tr>
+<tr><td>5</td><td>CARLOS DANIEL MIRANDA DE LIMA</td><td>Ativo</td><td>7,30</td><td>6,00</td><td>6.65</td><td>Aprovado</td></tr>
+<tr><td>6</td><td>EDUARDO DOS SANTOS RAMOS</td><td>Ativo</td><td>7,45</td><td>5,20</td><td>6.33</td><td>Aprovado</td></tr>
+<tr><td>7</td><td>GEORGE ARTHUR DA SILVA SOARES</td><td>Ativo</td><td>7,80</td><td>5,60</td><td>6.70</td><td>Aprovado</td></tr>
+<tr><td>8</td><td>GIOVANNA BARBOSA DE CARVALHO</td><td>Ativo</td><td>5,00</td><td>5,80</td><td>5.40</td><td>Aprovado</td></tr>
+<tr><td>9</td><td>GUSTAVO CAMPÊLO SANTANA DA SILVA</td><td>Ativo</td><td>5,80</td><td>5,00</td><td>5.40</td><td>Aprovado</td></tr>
+<tr><td>10</td><td>GUSTAVO PEREIRA CARVALHO</td><td>Ativo</td><td>7,05</td><td>6,10</td><td>6.58</td><td>Aprovado</td></tr>
+<tr><td>11</td><td>HALEFE FRANCO DE MORAIS LIMA</td><td>Ativo</td><td>8,15</td><td>7,50</td><td>7.83</td><td>Aprovado</td></tr>
+<tr><td>12</td><td>IGOR DE PAULA MARQUES</td><td>Ativo</td><td>0,60</td><td>5,00</td><td>EM</td><td>RECUPERAÇÃO</td></tr>
+<tr><td>13</td><td>ISABELA MENEZES DE MACEDO</td><td>Ativo</td><td>6,80</td><td>7,30</td><td>7.05</td><td>Aprovado</td></tr>
+<tr><td>14</td><td>ISABELLA FERREIRA DE ARAUJO</td><td>Ativo</td><td>6,60</td><td>7,50</td><td>7.05</td><td>Aprovado</td></tr>
+<tr><td>15</td><td>ISTEVAO MATIAS MARTINS DE CARVALHO</td><td>Ativo</td><td>5,70</td><td>5,00</td><td>5.35</td><td>Aprovado</td></tr>
+<tr><td>16</td><td>JHENIFER LOPES QUEIROZ</td><td>Ativo</td><td>7,90</td><td>8,10</td><td>8.00</td><td>Aprovado</td></tr>
+<tr><td>17</td><td>JOAO GABRIEL PEREIRA VIANA</td><td>Ativo</td><td>6,60</td><td>6,60</td><td>6.60</td><td>Aprovado</td></tr>
+<tr><td>18</td><td>JORGE HENRIQUE FERREIRA COSTA</td><td>Ativo</td><td>1,00</td><td>5,00</td><td>EM</td><td>RECUPERAÇÃO</td></tr>
+<tr><td>19</td><td>JULIANA CARDOSOS SANTOS</td><td>Ativo</td><td>6,00</td><td>7,90</td><td>6.95</td><td>Aprovado</td></tr>
+<tr><td>20</td><td>JULIANA RIBEIRO ALVES</td><td>Ativo</td><td>7,00</td><td>7,30</td><td>7.15</td><td>Aprovado</td></tr>
+<tr><td>21</td><td>JULIA RIBEIRO SANTANA</td><td>Ativo</td><td>5,00</td><td>8,20</td><td>6.60</td><td>Aprovado</td></tr>
+<tr><td>23</td><td>LUANA ESTEFANY DA SILVA SOUZA</td><td>Ativo</td><td>6,00</td><td>6,70</td><td>6.35</td><td>Aprovado</td></tr>
+<tr><td>24</td><td>MARIA CLARA SILVA DE CARVALHO</td><td>Ativo</td><td>8,15</td><td>5,50</td><td>6.83</td><td>Aprovado</td></tr>
+<tr><td>25</td><td>MARIANE VITÓRIA MATHIAS DE SOUZA LOPES</td><td>Ativo</td><td>5,40</td><td>5,80</td><td>5.60</td><td>Aprovado</td></tr>
+<tr><td>26</td><td>MYRELLA DA SILVA CARVALHO</td><td>Ativo</td><td>0,00</td><td>5,00</td><td>EM</td><td>RECUPERAÇÃO</td></tr>
+<tr><td>27</td><td>NICOLLY DOS ANJOS CUNHA</td><td>Ativo</td><td>5,30</td><td>5,30</td><td>5.30</td><td>Aprovado</td></tr>
+<tr><td>28</td><td>RAYLLA GABRYELLA RODRIGUES ALVES</td><td>Ativo</td><td>3,00</td><td>5,00</td><td>EM</td><td>RECUPERAÇÃO</td></tr>
+<tr><td>29</td><td>STEPHANE CIRQUEIRA CAMPOS</td><td>Ativo</td><td>6,70</td><td>7,40</td><td>7.05</td><td>Aprovado</td></tr>
+<tr><td>30</td><td>THIAGO VIEIRA CAETANO</td><td>Ativo</td><td>7,25</td><td>6,70</td><td>6.98</td><td>Aprovado</td></tr>
+<tr><td>31</td><td>YASMIM PAIVA RIBEIRO DE SOUZA</td><td>Ativo</td><td>5,00</td><td>7,70</td><td>6.35</td><td>Aprovado</td></tr>
+<tr><td>32</td><td>MARIA CLARA VELASQUES NOGUEIRA</td><td>Ativo</td><td>-</td><td>6,60</td><td>6.60</td><td>Aprovado</td></tr>
+<tr><td>33</td><td>ISABELLA DE OLIVEIRA LIMA</td><td>Ativo</td><td>-</td><td>-</td><td>EM</td><td>RECUPERAÇÃO</td></tr>
+<tr><td>34</td><td>MOISES DOS SANTOS DIAS LIMA</td><td>Ativo</td><td>-</td><td>-</td><td>EM</td><td>RECUPERAÇÃO</td></tr>
+</table>
+            <p id="mensagemFinal" style="text-align:center; font-size:18px; font-weight:bold; margin-top:15px;"></p></body></html><h2>turma_3C_boletim_simplificado.html</h2><html><head><meta charset='UTF-8'><title>3C</title>
+<style>table{border-collapse:collapse;}td,th{border:1px solid #000;padding:4px;}</style>
+</head><body><h2>Turma 3°C - Boletim Simplificado</h2><table><tr>
+<th>Nº</th>
+<th>Estudante</th>
+<th>Situação</th>
+<th>1° Bimestre</th>
+<th>2° Bimestre</th>
+<th>Média Final</th>
+<th>Situação Final</th>
+</tr>
+<tr><td>1</td><td>ALLYSON GABRIEL SILVA ALVES</td><td>Ativo</td><td>6,00</td><td>5,00</td><td>5.50</td><td>Aprovado</td></tr>
+<tr><td>2</td><td>ANA CLARA DA SILVA SANTOS</td><td>Ativo</td><td>5,10</td><td>6,90</td><td>6.00</td><td>Aprovado</td></tr>
+<tr><td>3</td><td>ARTHUR BERNARDES ROCHA</td><td>Ativo</td><td>8,30</td><td>7,60</td><td>7.95</td><td>Aprovado</td></tr>
+<tr><td>4</td><td>ARTHUR DANIEL BARBOSA MONTEIRO</td><td>Ativo</td><td>8,20</td><td>6,50</td><td>7.35</td><td>Aprovado</td></tr>
+<tr><td>6</td><td>CIARA GABRIELLY GONCALVES DOS SANTOS</td><td>Ativo</td><td>7,20</td><td>5,40</td><td>6.30</td><td>Aprovado</td></tr>
+<tr><td>8</td><td>ESMERALDA NASCIMENTO DA SILVA</td><td>Ativo</td><td>5,40</td><td>5,00</td><td>5.20</td><td>Aprovado</td></tr>
+<tr><td>9</td><td>ISRAEL DIAS GOMES</td><td>Ativo</td><td>7,90</td><td>7,00</td><td>7.45</td><td>Aprovado</td></tr>
+<tr><td>10</td><td>JESSICA ROCHA DOS SANTOS</td><td>Ativo</td><td>7,90</td><td>3,10</td><td>5.50</td><td>Aprovado</td></tr>
+<tr><td>11</td><td>JHULLYE DANIELLYE SOUZA DINIZ</td><td>Ativo</td><td>6,10</td><td>5,00</td><td>5.55</td><td>Aprovado</td></tr>
+<tr><td>12</td><td>JOAO PEDRO CORREIA DA SILVA</td><td>Ativo</td><td>2,50</td><td>2,70</td><td>EM</td><td>RECUPERAÇÃO</td></tr>
+<tr><td>13</td><td>JÚLIA CAMILO LEAL GOMES</td><td>Ativo</td><td>7,50</td><td>6,20</td><td>6.85</td><td>Aprovado</td></tr>
+<tr><td>14</td><td>JULIANA MARTINS DOS SANTOS</td><td>Ativo</td><td>8,40</td><td>6,90</td><td>7.65</td><td>Aprovado</td></tr>
+<tr><td>15</td><td>KEILA BANDEIRA DOS SANTOS</td><td>Ativo</td><td>8,10</td><td>7,30</td><td>5.13</td><td>Aprovado</td></tr>
+<tr><td>16</td><td>KÉTLEN VITÓRIA RIBEIRO ROCHA</td><td>Ativo</td><td>5,00</td><td>2,70</td><td>EM</td><td>RECUPERAÇÃO</td></tr>
+<tr><td>17</td><td>LAIANE BARBOSA DE ARAUJO</td><td>Ativo</td><td>6,10</td><td>6,20</td><td>6.15</td><td>Aprovado</td></tr>
+<tr><td>18</td><td>LAIS SILVA RODRIGUES</td><td>Ativo</td><td>8,00</td><td>5,70</td><td>6.85</td><td>Aprovado</td></tr>
+<tr><td>19</td><td>LETICIA SOUSA DA SILVA</td><td>Ativo</td><td>8,20</td><td>7,20</td><td>7.70</td><td>Aprovado</td></tr>
+<tr><td>20</td><td>LUANA CRISTINA DE JESUS MELO</td><td>Ativo</td><td>7,10</td><td>7,30</td><td>7.20</td><td>Aprovado</td></tr>
+<tr><td>21</td><td>LUIZA ANDRADE MARCOMINI</td><td>Ativo</td><td>8,20</td><td>6,40</td><td>7.30</td><td>Aprovado</td></tr>
+<tr><td>22</td><td>MARIA CLARA BORGES RIBEIRO</td><td>Ativo</td><td>7,00</td><td>5,40</td><td>6.20</td><td>Aprovado</td></tr>
+<tr><td>24</td><td>MARIA EDUARDA DE JESUS MENDES LACERDA</td><td>Ativo</td><td>8,60</td><td>7,90</td><td>8.25</td><td>Aprovado</td></tr>
+<tr><td>26</td><td>MARIA VICTÓRIA DE CASTRO GOMES</td><td>Ativo</td><td>8,10</td><td>6,40</td><td>7.25</td><td>Aprovado</td></tr>
+<tr><td>27</td><td>MATEUS AVILA PEREIRA</td><td>Ativo</td><td>8,50</td><td>7,50</td><td>5.33</td><td>Aprovado</td></tr>
+<tr><td>28</td><td>MATHEUS LOPES DA SILVA</td><td>Ativo</td><td>8,70</td><td>5,00</td><td>6.85</td><td>Aprovado</td></tr>
+<tr><td>29</td><td>NATHAN DE AGUIAR CARVALHO LEITE</td><td>Ativo</td><td>8,70</td><td>6,20</td><td>7.45</td><td>Aprovado</td></tr>
+<tr><td>30</td><td>RAFAELA LORRANY BARBOSA DE MENEZES</td><td>Ativo</td><td>8,30</td><td>5,20</td><td>6.75</td><td>Aprovado</td></tr>
+<tr><td>32</td><td>TAYLANE PEREIRA DE SOUZA LIMA</td><td>Ativo</td><td>8,70</td><td>6,20</td><td>7.45</td><td>Aprovado</td></tr>
+<tr><td>33</td><td>VITORIA LOPES RIBEIRO SILVA</td><td>Ativo</td><td>5,90</td><td>5,00</td><td>5.45</td><td>Aprovado</td></tr>
+<tr><td>34</td><td>LUCAS OLIVEIRA MORAIS</td><td>Ativo</td><td>8,00</td><td>1,40</td><td>EM</td><td>RECUPERAÇÃO</td></tr>
+<tr><td>35</td><td>ANA CLARA DE SOUZA ANDRADE</td><td>Ativo</td><td>7,20</td><td>8,50</td><td>7.85</td><td>Aprovado</td></tr>
+</table>
+            <p id="mensagemFinal" style="text-align:center; font-size:18px; font-weight:bold; margin-top:15px;"></p></body></html><h2>turma_3D_boletim_simplificado.html</h2><html><head><meta charset='UTF-8'><title>3D</title>
+<style>table{border-collapse:collapse;}td,th{border:1px solid #000;padding:4px;}</style>
+</head><body><h2>Turma 3°D - Boletim Simplificado</h2><table><tr>
+<th>Nº</th>
+<th>Estudante</th>
+<th>Situação</th>
+<th>1° Bimestre</th>
+<th>2° Bimestre</th>
+<th>Média Final</th>
+<th>Situação Final</th>
+</tr>
+<tr><td>1</td><td>ALEXANDRE LISBOA BORGES</td><td>Ativo</td><td>6,60</td><td>6,10</td><td>6.35</td><td>Aprovado</td></tr>
+<tr><td>2</td><td>ANA KAROLLYNA GOMES DA SILVA LEITE</td><td>Ativo</td><td>5,00</td><td>5,00</td><td>5.00</td><td>Aprovado</td></tr>
+<tr><td>3</td><td>ANGELA MARIANA CASTELO BRANCO LIMA</td><td>Ativo</td><td>6,00</td><td>5,00</td><td>5.50</td><td>Aprovado</td></tr>
+<tr><td>4</td><td>ARTHUR BATISTA FERREIRA</td><td>Ativo</td><td>7,90</td><td>6,70</td><td>7.30</td><td>Aprovado</td></tr>
+<tr><td>5</td><td>ARTHUR HENRIQUE RAMOS DA SILVA SOARES</td><td>Ativo</td><td>6,20</td><td>7,50</td><td>6.85</td><td>Aprovado</td></tr>
+<tr><td>6</td><td>BRUNO RICARDO MAZONI OLIVEIRA</td><td>Ativo</td><td>0,00</td><td>0,00</td><td>EM</td><td>RECUPERAÇÃO</td></tr>
+<tr><td>7</td><td>DAVY CASSIANO DE ANDRADE</td><td>Ativo</td><td>6,70</td><td>7,40</td><td>7.05</td><td>Aprovado</td></tr>
+<tr><td>8</td><td>ESDRAS DA SILVA MEIRELES</td><td>Ativo</td><td>6,50</td><td>7,50</td><td>7.00</td><td>Aprovado</td></tr>
+<tr><td>9</td><td>ESTELA KALILA CASTELO BRANCO DAMASCENO</td><td>Ativo</td><td>3,50</td><td>5,00</td><td>EM</td><td>RECUPERAÇÃO</td></tr>
+<tr><td>10</td><td>ESTER DE SOUZA OLIVEIRA</td><td>Ativo</td><td>4,50</td><td>5,00</td><td>EM</td><td>RECUPERAÇÃO</td></tr>
+<tr><td>11</td><td>GUSTAVO HENRIQUE MONTANARI LEAL</td><td>Ativo</td><td>7,00</td><td>7,00</td><td>7.00</td><td>Aprovado</td></tr>
+<tr><td>12</td><td>GUYLHERME SANTANA DE OLIVEIRA</td><td>Ativo</td><td>6,80</td><td>7,50</td><td>7.15</td><td>Aprovado</td></tr>
+<tr><td>13</td><td>IANE BORGES CARVALHO</td><td>Ativo</td><td>7,30</td><td>6,30</td><td>6.80</td><td>Aprovado</td></tr>
+<tr><td>14</td><td>ITALO ARAUJO DOS SANTOS</td><td>Ativo</td><td>6,10</td><td>6,10</td><td>6.10</td><td>Aprovado</td></tr>
+<tr><td>15</td><td>KAUAN ALVES RODRIGUES DA SILVA</td><td>Ativo</td><td>6,50</td><td>6,70</td><td>6.60</td><td>Aprovado</td></tr>
+<tr><td>16</td><td>KESLEY KAIO SANTOS OLIVEIRA</td><td>Ativo</td><td>3,80</td><td>5,10</td><td>EM</td><td>RECUPERAÇÃO</td></tr>
+<tr><td>17</td><td>LETÍCIA CORRÊA BEZERRA ROCHA</td><td>Ativo</td><td>8,00</td><td>7,30</td><td>7.65</td><td>Aprovado</td></tr>
+<tr><td>18</td><td>LIS DE OLIVEIRA PEREIRA RODRIGUES</td><td>Ativo</td><td>7,80</td><td>6,30</td><td>7.05</td><td>Aprovado</td></tr>
+<tr><td>19</td><td>LUAN WILLIAN FIRMO LOPES</td><td>Ativo</td><td>6,50</td><td>5,40</td><td>5.95</td><td>Aprovado</td></tr>
+<tr><td>21</td><td>MARIA JANYCY CHAVES MENDES</td><td>Ativo</td><td>2,50</td><td>7,50</td><td>5.00</td><td>Aprovado</td></tr>
+<tr><td>22</td><td>MICHELLE BARBOSA SOUSA SILVA</td><td>Ativo</td><td>5,50</td><td>7,40</td><td>6.45</td><td>Aprovado</td></tr>
+<tr><td>23</td><td>MIRIA TELES DIAS</td><td>Ativo</td><td>8,00</td><td>6,70</td><td>7.35</td><td>Aprovado</td></tr>
+<tr><td>24</td><td>MÔNICA DE SOUSA CARDOSO</td><td>Ativo</td><td>8,20</td><td>7,60</td><td>7.90</td><td>Aprovado</td></tr>
+<tr><td>25</td><td>NICOLE BEATRIZ DOS REIS PEREIRA</td><td>Ativo</td><td>7,90</td><td>7,70</td><td>7.80</td><td>Aprovado</td></tr>
+<tr><td>26</td><td>PATRICIO LOPES NASCIMENTO</td><td>Ativo</td><td>6,50</td><td>7,20</td><td>6.85</td><td>Aprovado</td></tr>
+<tr><td>27</td><td>RAYLANA ALVES DE CARVALHO</td><td>Ativo</td><td>7,90</td><td>6,70</td><td>7.30</td><td>Aprovado</td></tr>
+<tr><td>28</td><td>REBECCA QUEREM GOMES COSTA</td><td>Ativo</td><td>6,10</td><td>6,40</td><td>6.25</td><td>Aprovado</td></tr>
+<tr><td>29</td><td>TAINA BEATRIZ DE ANDRADE CHAGAS</td><td>Ativo</td><td>5,70</td><td>5,80</td><td>5.75</td><td>Aprovado</td></tr>
+<tr><td>30</td><td>VICTOR JUAN DA SILVA QUEIROZ</td><td>Ativo</td><td>5,00</td><td>5,00</td><td>5.00</td><td>Aprovado</td></tr>
+<tr><td>32</td><td>YOLANDA DE JESUS MENDES LACERDA</td><td>Ativo</td><td>8,40</td><td>8,00</td><td>8.20</td><td>Aprovado</td></tr>
+<tr><td>33</td><td>RAFAELY PEREIRA GOMES</td><td>Ativo</td><td>-</td><td>5,00</td><td>5.00</td><td>Aprovado</td></tr>
+<tr><td>34</td><td>SAMUEL REZENDE REIS</td><td>Ativo</td><td>5,00</td><td>5,00</td><td>EM</td><td>RECUPERAÇÃO</td></tr>
+</table>
+            <p id="mensagemFinal" style="text-align:center; font-size:18px; font-weight:bold; margin-top:15px;"></p></body></html><h2>turma_3E_boletim_simplificado.html</h2><html><head><meta charset='UTF-8'><title>3E</title>
+<style>table{border-collapse:collapse;}td,th{border:1px solid #000;padding:4px;}</style>
+</head><body><h2>Turma 3°E - Boletim Simplificado</h2><table><tr>
+<th>Nº</th>
+<th>Estudante</th>
+<th>Situação</th>
+<th>1° Bimestre</th>
+<th>2° Bimestre</th>
+<th>Média Final</th>
+<th>Situação Final</th>
+</tr>
+<tr><td>1</td><td>ALINE DOS SANTOS RIBEIRO</td><td>Ativo</td><td>5,70</td><td>8,10</td><td>6.90</td><td>Aprovado</td></tr>
+<tr><td>2</td><td>ANA CLARA DE ARAUJO OLIVEIRA</td><td>Ativo</td><td>7,70</td><td>6,30</td><td>7.00</td><td>Aprovado</td></tr>
+<tr><td>3</td><td>ANA CLARA RODRIGUES DOS REIS</td><td>Ativo</td><td>7,40</td><td>6,70</td><td>7.05</td><td>Aprovado</td></tr>
+<tr><td>4</td><td>ANDRÉ DE ALMEIDA COSTA</td><td>Ativo</td><td>6,90</td><td>6,60</td><td>6.75</td><td>Aprovado</td></tr>
+<tr><td>6</td><td>BRUNA OLIVEIRA COSTA</td><td>Ativo</td><td>8,30</td><td>6,00</td><td>7.15</td><td>Aprovado</td></tr>
+<tr><td>7</td><td>BRUNNA LUIZA DA SILVA ARAUJO</td><td>Ativo</td><td>7,90</td><td>6,70</td><td>7.30</td><td>Aprovado</td></tr>
+<tr><td>8</td><td>CELINA MOUREIRA DA SILVA</td><td>Ativo</td><td>7,80</td><td>7,20</td><td>7.50</td><td>Aprovado</td></tr>
+<tr><td>9</td><td>CRISTHIAN GABRIEL SANTANA DA SILVA</td><td>Ativo</td><td>7,50</td><td>5,90</td><td>6.70</td><td>Aprovado</td></tr>
+<tr><td>10</td><td>DANIEL ANDERSON OLIVEIRA GOIS</td><td>Ativo</td><td>9,40</td><td>0,00</td><td>EM</td><td>RECUPERAÇÃO</td></tr>
+<tr><td>11</td><td>DOUGLAS COSTA DOS SANTOS</td><td>Ativo</td><td>8,00</td><td>7,60</td><td>7.80</td><td>Aprovado</td></tr>
+<tr><td>12</td><td>GABRIEL ALVES DE FREITAS</td><td>Ativo</td><td>7,50</td><td>5,00</td><td>6.25</td><td>Aprovado</td></tr>
+<tr><td>13</td><td>GUILHERME PERES FIGUEREDO</td><td>Ativo</td><td>9,20</td><td>6,10</td><td>7.65</td><td>Aprovado</td></tr>
+<tr><td>14</td><td>HENRIQUE MAYER DE ALECRIM</td><td>Ativo</td><td>5,80</td><td>7,60</td><td>6.70</td><td>Aprovado</td></tr>
+<tr><td>15</td><td>INGRID GABRIELLE DE SOUSA PEREIRA</td><td>Ativo</td><td>8,10</td><td>5,90</td><td>7.00</td><td>Aprovado</td></tr>
+<tr><td>16</td><td>ISADORA ARAUJO GUEDES ALVES</td><td>Ativo</td><td>8,80</td><td>7,90</td><td>8.35</td><td>Aprovado</td></tr>
+<tr><td>17</td><td>IZABELLY CRISTINNY MAIA DA SILVA</td><td>Ativo</td><td>5,70</td><td>7,50</td><td>6.60</td><td>Aprovado</td></tr>
+<tr><td>18</td><td>JOAO VITOR SILVA OLIVEIRA</td><td>Ativo</td><td>7,20</td><td>6,60</td><td>6.90</td><td>Aprovado</td></tr>
+<tr><td>19</td><td>LAIS AMANDA FERNANDES BRITO</td><td>Ativo</td><td>6,80</td><td>6,40</td><td>6.60</td><td>Aprovado</td></tr>
+<tr><td>20</td><td>LEONARDO FERREIRA DA SILVA</td><td>Ativo</td><td>7,00</td><td>5,70</td><td>6.35</td><td>Aprovado</td></tr>
+<tr><td>21</td><td>LIVIA DE SOUSA PEREIRA</td><td>Ativo</td><td>6,30</td><td>5,00</td><td>5.65</td><td>Aprovado</td></tr>
+<tr><td>22</td><td>LUCAS DOS SANTOS RODRIGUES</td><td>Ativo</td><td>7,90</td><td>5,60</td><td>6.75</td><td>Aprovado</td></tr>
+<tr><td>23</td><td>LUIZA DE SOUZA PAULA</td><td>Ativo</td><td>7,50</td><td>5,70</td><td>6.60</td><td>Aprovado</td></tr>
+<tr><td>24</td><td>MARIA EDUARDA LIMIRO DA SILVA OLIVEIRA</td><td>Ativo</td><td>8,20</td><td>8,10</td><td>8.15</td><td>Aprovado</td></tr>
+<tr><td>25</td><td>MAYÁRA FLÁVIA DE SOUSA SILVA</td><td>Ativo</td><td>6,20</td><td>5,00</td><td>5.60</td><td>Aprovado</td></tr>
+<tr><td>26</td><td>RAFAEL DE SOUZA SOARES</td><td>Ativo</td><td>7,40</td><td>7,20</td><td>7.30</td><td>Aprovado</td></tr>
+<tr><td>27</td><td>RENAN DA SILVA BORBA</td><td>Ativo</td><td>7,70</td><td>7,70</td><td>7.70</td><td>Aprovado</td></tr>
+<tr><td>28</td><td>ROGERIO RODRIGUES DA SILVEIRA</td><td>Ativo</td><td>8,30</td><td>7,90</td><td>8.10</td><td>Aprovado</td></tr>
+<tr><td>29</td><td>THIAGO SANTOS FERREIRA</td><td>Ativo</td><td>7,00</td><td>7,10</td><td>7.05</td><td>Aprovado</td></tr>
+<tr><td>30</td><td>VICTOR HUGO MARTINS LUSTOSA</td><td>Ativo</td><td>5,30</td><td>6,10</td><td>5.70</td><td>Aprovado</td></tr>
+<tr><td>31</td><td>VITORIA OLIVEIRA BASTOS</td><td>Ativo</td><td>7,40</td><td>5,50</td><td>6.45</td><td>Aprovado</td></tr>
+<tr><td>32</td><td>VITORIA OLIVEIRA DOS SANTOS</td><td>Ativo</td><td>5,00</td><td>5,00</td><td>5.00</td><td>Aprovado</td></tr>
+<tr><td>33</td><td>NICOLLE SARAH SILVA CRUZ</td><td>Ativo</td><td>7,50</td><td>5,00</td><td>6.25</td><td>Aprovado</td></tr>
+<tr><td>34</td><td>ESTHER MARYA RODRIGUES OLIVEIRA</td><td>Ativo</td><td>-</td><td>-</td><td>0</td><td>0</td></tr>
+</table>
+            <p id="mensagemFinal" style="text-align:center; font-size:18px; font-weight:bold; margin-top:15px;"></p></body></html><h2>turma_3F_boletim_simplificado.html</h2><html><meta charset='utf-8'><body><table border=1><tr><td>Nº</td><td>Estudante</td><td>Situação</td><td>1° Bimestre</td><td>2° Bimestre</td><td>Média Final</td><td>Situação Final</td></tr><tr><td>1</td><td>ALAN BERNARDO NASCIMENTO</td><td>Ativo</td><td>7,20</td><td>5,00</td><td>6.10</td><td>Aprovado</td></tr><tr><td>2</td><td>ALEX BRUNO FREITAS DA SILVEIRA</td><td>Ativo</td><td>8,00</td><td>8,10</td><td>8.05</td><td>Aprovado</td></tr><tr><td>3</td><td>ANNA CLARA LOPES SOARES</td><td>Ativo</td><td>7,40</td><td>6,50</td><td>6.95</td><td>Aprovado</td></tr><tr><td>4</td><td>BEATRIZ FERREIRA ALVES</td><td>Ativo</td><td>7,40</td><td>5,00</td><td>6.20</td><td>Aprovado</td></tr><tr><td>6</td><td>DIEGO PAIVA COSTA</td><td>Ativo</td><td>7,60</td><td>6,90</td><td>7.25</td><td>Aprovado</td></tr><tr><td>7</td><td>EMANUELA BORGES DE SOUSA</td><td>Ativo</td><td>7,70</td><td>6,90</td><td>7.30</td><td>Aprovado</td></tr><tr><td>8</td><td>GABRIEL DAS NEVES VIANA MARQUES</td><td>Ativo</td><td>5,00</td><td>5,00</td><td>5.00</td><td>Aprovado</td></tr><tr><td>9</td><td>GABRIELE ALVES RODRIGUES</td><td>Ativo</td><td>8,60</td><td>8,40</td><td>8.50</td><td>Aprovado</td></tr><tr><td>10</td><td>GABRIEL OLIVEIRA DE BRITO</td><td>Ativo</td><td>7,10</td><td>7,60</td><td>7.35</td><td>Aprovado</td></tr><tr><td>11</td><td>GEISILENE SANTOS DE ALMEIDA</td><td>Ativo</td><td>7,40</td><td>7,30</td><td>7.35</td><td>Aprovado</td></tr><tr><td>12</td><td>GUSTAVO GUIMARAES CRUZ DE SOUZA</td><td>Ativo</td><td>6,70</td><td>6,50</td><td>6.60</td><td>Aprovado</td></tr><tr><td>13</td><td>GUSTAVO HENRICK TEIXEIRA DE FREITAS</td><td>Ativo</td><td>5,60</td><td>6,90</td><td>6.25</td><td>Aprovado</td></tr><tr><td>14</td><td>HELAINNY CRISTHINY RIBEIRO DE JESUS</td><td>Ativo</td><td>7,20</td><td>8,40</td><td>7.80</td><td>Aprovado</td></tr><tr><td>15</td><td>ISAIAS DE AGUIAR LUCENA</td><td>Ativo</td><td>6,70</td><td>5,70</td><td>6.20</td><td>Aprovado</td></tr><tr><td>16</td><td>JOÁS GAMALIEL PEREIRA CARDOSO</td><td>Ativo</td><td>6,50</td><td>7,00</td><td>6.75</td><td>Aprovado</td></tr><tr><td>17</td><td>JOSE FELIPE FREITAS SILVA</td><td>Ativo</td><td>7,00</td><td>6,10</td><td>6.55</td><td>Aprovado</td></tr><tr><td>18</td><td>KELVIN RODRIGUES COSTA</td><td>Ativo</td><td>8,00</td><td>5,90</td><td>6.95</td><td>Aprovado</td></tr><tr><td>19</td><td>LAURA ALVES LAMOUNIER</td><td>Ativo</td><td>7,40</td><td>5,80</td><td>6.60</td><td>Aprovado</td></tr><tr><td>20</td><td>LUIS FELIPPE MAGALHAES RODRIGUES</td><td>Ativo</td><td>6,90</td><td>6,70</td><td>6.80</td><td>Aprovado</td></tr><tr><td>21</td><td>MARIA CLARA CALDAS DA SILVA</td><td>Ativo</td><td>6,90</td><td>7,40</td><td>7.15</td><td>Aprovado</td></tr><tr><td>22</td><td>M.E BARBOSA RAMOS</td><td>Ativo</td><td>7,50</td><td>7,20</td><td>7.35</td><td>Aprovado</td></tr><tr><td>23</td><td>M.E BORGES RIBEIRO</td><td>Ativo</td><td>7,50</td><td>6,40</td><td>6.95</td><td>Aprovado</td></tr><tr><td>24</td><td>M.E DE SOUZA GARCIA</td><td>Ativo</td><td>7,10</td><td>7,40</td><td>7.25</td><td>Aprovado</td></tr><tr><td>25</td><td>MARINA M. LOBATO DA CRUZ</td><td>Ativo</td><td>8,00</td><td>8,10</td><td>8.05</td><td>Aprovado</td></tr><tr><td>26</td><td>MATEUS XAVIER DOS SANTOS</td><td>Ativo</td><td>7,10</td><td>5,00</td><td>6.05</td><td>Aprovado</td></tr><tr><td>28</td><td>PAULO HENRIQUE LIMA DA S. PEREIRA</td><td>Ativo</td><td>7,50</td><td>7,90</td><td>7.70</td><td>Aprovado</td></tr><tr><td>29</td><td>PEDRO RAFAEL RODRIGUES SANTOS</td><td>Ativo</td><td>8,00</td><td>8,00</td><td>8.00</td><td>Aprovado</td></tr><tr><td>31</td><td>RACHEL DOS SANTOS F. BARROS</td><td>Ativo</td><td>8,00</td><td>5,90</td><td>6.95</td><td>Aprovado</td></tr><tr><td>32</td><td>THIAGO SUED CAMPOS BARBOSA</td><td>Ativo</td><td>7,40</td><td>7,10</td><td>7.25</td><td>Aprovado</td></tr><tr><td>33</td><td>VICTOR ISAIAS F. DOS SANTOS</td><td>Ativo</td><td>7,30</td><td>5,80</td><td>6.55</td><td>Aprovado</td></tr><tr><td>34</td><td>VINICIUS HENRIQUE DA SILVA LUCAS</td><td>Ativo</td><td>6,50</td><td>5,00</td><td>5.75</td><td>Aprovado</td></tr><tr><td>35</td><td>JHULIA TOMAZ DE BRIGGS</td><td>Ativo</td><td>-</td><td>0,00</td><td>0.00</td><td>EM RECUPERAÇÃO</td></tr><tr><td>36</td><td>DRYELE REZENDE LINS</td><td>Ativo</td><td>5,78</td><td>5,78</td><td>0</td><td>0</td></tr><tr><td>37</td><td>PEDRO LUCAS OLIVEIRA GONZAGA</td><td>Ativo</td><td>-</td><td>-</td><td>0</td><td></td></tr><tr><td>38</td><td>MIGUEL DE CARVALHO SANTOS GOMES</td><td>Ativo</td><td>-</td><td>-</td><td>6.35</td><td>Aprovado</td></tr></table>
+            <p id="mensagemFinal" style="text-align:center; font-size:18px; font-weight:bold; margin-top:15px;"></p></body></html></body></html>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Função para remover acentos, cedilha e padronizar para maiúsculas
+        function normalizarNome(str) {
+            if (!str) return "";
+            return str
+                .toUpperCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")  // remove acentos
+                .replace(/Ç/g, "C")
+                .replace(/[^A-Z0-9\s]/g, " ")     // remove caracteres estranhos
+                .replace(/\s+/g, " ")             // compacta espaços
+                .trim();
+        }
+
+        // Carrega todos os alunos das tabelas originais em memória
+        const alunos = [];
+        let grafico = null;
+        let tentativas = 0;
+
+        function carregarDados() {
+            const container = document.getElementById("dadosOriginais");
+            if (!container) return;
+
+            const tabelas = container.getElementsByTagName("table");
+
+            for (let t = 0; t < tabelas.length; t++) {
+                const tabela = tabelas[t];
+
+                // Tentar descobrir a série-turma pelo <h2> anterior
+                let serieTurma = "";
+                let h2 = tabela.previousElementSibling;
+                while (h2 && h2.tagName !== "H2") {
+                    h2 = h2.previousElementSibling;
+                }
+                if (h2) {
+                    let txt = h2.textContent || "";
+                    txt = txt.replace(/Turma/i, "")
+                             .replace(/Boletim Simplificado/i, "")
+                             .replace(/-/g, "")
+                             .trim();
+                    txt = txt.replace(/.*?(\d+[A-Z]).*/i, "$1");
+txt = txt.replace(/(\d+)([A-Z])/, "$1° $2");
+serieTurma = txt.trim(); // normalized
+                }
+
+                const linhas = tabela.getElementsByTagName("tr");
+                // pular cabeçalho (i = 1)
+                for (let i = 1; i < linhas.length; i++) {
+                    const cols = linhas[i].getElementsByTagName("td");
+                    if (cols.length < 7) continue;
+
+                    const num = (cols[0].textContent || "").trim();
+                    const nome = (cols[1].textContent || "").trim();
+                    const situacao = (cols[2].textContent || "").trim();
+                    const b1 = (cols[3].textContent || "").trim();
+                    const b2 = (cols[4].textContent || "").trim();
+                    const media = (cols[5].textContent || "").trim();
+                    const sitFinal = (cols[6].textContent || "").trim();
+
+                    if (!nome) continue;
+
+                    alunos.push({
+                        serieTurma,
+                        num,
+                        nome,
+                        nomeNormalizado: normalizarNome(nome),
+                        situacao,
+                        b1,
+                        b2,
+                        media,
+                        sitFinal
+                    });
+                }
+            }
+        }
+
+        
+        function parseNota(valor) {
+            if (!valor) return 0;
+            valor = valor.toString().replace(',', '.').replace(/[^0-9.]/g, '');
+            const n = parseFloat(valor);
+            return isNaN(n) ? 0 : n;
+        }
+
+        function atualizarGrafico(aluno) {
+            const box = document.querySelector('.grafico-box');
+            const canvas = document.getElementById('graficoNotas');
+            if (!box || !canvas) return;
+
+            const ctx = canvas.getContext('2d');
+
+            const n1 = parseNota(aluno.b1);
+            const n2 = parseNota(aluno.b2);
+            const med = parseNota(aluno.media);
+
+            if (grafico) {
+                grafico.destroy();
+            }
+
+            grafico = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['1° Bimestre', '2° Bimestre', 'Média Final'],
+                    datasets: [{
+                        label: 'Notas',
+                        data: [n1, n2, med]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 10
+                        }
+                    }
+                }
+            });
+
+            box.style.display = 'block';
+        }
+
+
+
+function atualizarResultado(filtro) {
+    const tbody = document.getElementById("resultadoBody");
+    const msg = document.getElementById("mensagemFinal");
+    const graficoBox = document.querySelector(".grafico-box");
+
+    tbody.innerHTML = "";
+    msg.innerHTML = "";
+    msg.className = "msg-final";
+    if (graficoBox) graficoBox.style.display = "none";
+
+    if (!filtro || filtro.trim().length < 3) {
+        tbody.innerHTML = '<tr><td colspan="8" class="nenhum">Digite seu nome completo acima.</td></tr>';
+        return;
+    }
+
+    let palavrasDigitadasRaw = filtro.trim().split(/\s+/);
+
+    for (let p of palavrasDigitadasRaw) {
+        if (/^[A-Z]\.?$/i.test(p)) {
+            tentativas++;
+            msg.classList.add("recuperacao");
+            msg.innerHTML = "⚠ Digite seu <b>nome completo</b> (sem abreviações).";
+            tbody.innerHTML = '<tr><td colspan="8" class="nenhum">Nome abreviado detectado.</td></tr>';
+            return;
+        }
+    }
+
+    const filtroNorm = normalizarNome(filtro);
+    const palavrasDigitadas = filtroNorm.split(" ");
+
+    const encontrados = alunos.filter(a => {
+        let nt = a.nomeNormalizado.split(" ");
+        let nd = palavrasDigitadas;
+
+        if (nt.length !== nd.length) return false;
+
+        for (let i = 0; i < nt.length; i++) {
+            let t = nt[i];
+            let d = nd[i];
+            if (!t || !d) return false;
+
+            if (t.length === 1) {
+                if (d[0] !== t[0]) return false;
+            } else {
+                if (t !== d) return false;
+            }
+        }
+        return true;
+    });
+
+    if (encontrados.length === 0) {
+        tentativas++;
+        msg.classList.add("recuperacao");
+        msg.innerHTML = "⚠ Nome digitado incorretamente. Revise e digite seu nome completo exatamente como registrado.";
+        tbody.innerHTML = '<tr><td colspan="8" class="nenhum">Nenhum aluno encontrado.</td></tr>';
+        if (tentativas >= 3) {
+            msg.innerHTML = "⚠ Confira se você faz parte das turmas listadas.<br><span style='color:#00CC00;'>😊 Em caso de dúvida, procure o professor Sidiny.</span>";
+            tentativas = 0;
+        }
+        return;
+    }
+
+    tentativas = 0;
+
+    encontrados.forEach(a => {
+        const tr = document.createElement("tr");
+
+        function addTd(texto, classe = null, cor = null) {
+            const td = document.createElement("td");
+            if (classe) td.className = classe;
+            td.textContent = texto || "";
+            if (cor) td.style.color = cor;
+            tr.appendChild(td);
+        }
+
+        const aprovado = a.sitFinal.toUpperCase().includes("APROV");
+
+        addTd(a.serieTurma);
+        addTd(a.num);
+        addTd(a.nome, "nome");
+        addTd(a.situacao);
+        addTd(a.b1);
+        addTd(a.b2);
+        addTd(a.media);
+        addTd(a.sitFinal, null, aprovado ? "green" : "red");
+
+        tbody.appendChild(tr);
+
+        if (aprovado) {
+            msg.classList.add("aprovado");
+            msg.innerHTML = "🎉 PARABÉNS! Ótimo desempenho! Continue assim! 👏😁";
+        } else {
+            msg.classList.add("recuperacao");
+            msg.innerHTML = "⚠ Procure o professor Sidiny para orientações sobre sua situação.<br><span style='color:#00CC00; margin-top:10px; display:inline-block;'>😊 Mas SE ACALME... Pra tudo na vida existe uma solução.</span>";
+        }
+
+        atualizarGrafico(a);
+    });
+}
+
+
+
+document.addEventListener("DOMContentLoaded", function() {
+            carregarDados();
+
+            const campo = document.getElementById("campoNome");
+            campo.addEventListener("input", function() {
+                atualizarResultado(this.value);
+            });
+
+            const btn = document.getElementById("btnLimpar");
+            btn.addEventListener("click", function() {
+                campo.value = "";
+                atualizarResultado("");
+            });
+
+        });
+    </script>
+</body>
+</html>
